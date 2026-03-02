@@ -1,147 +1,154 @@
 ﻿<?php include_once "./api/db.php";
-
 if(!isset($_SESSION['admin'])){
     to("index.php");
     exit();
 }
 ?>
-<!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<!-- saved from url=(0068)?do=admin&redo=title -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="zh-TW">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
-    <title>卓越科技大學校園資訊系統</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後台管理系統 - 職業訓練場</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="./css/css.css" rel="stylesheet" type="text/css">
     <script src="./js/jquery-3.4.1.js"></script>
     <script src="./js/js.js"></script>
+    <style>
+        body {
+            background-color: #f1f3f5;
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+        }
+        .sidebar {
+            background-color: #343a40;
+            min-height: 100vh;
+            color: white;
+            padding-top: 20px;
+        }
+        .sidebar a {
+            color: #adb5bd;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            transition: 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #495057;
+            color: white;
+            border-left: 4px solid #0d6efd;
+        }
+        .main-content {
+            padding: 30px;
+        }
+        .admin-header {
+            background-color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+    </style>
 </head>
 
 <body>
-    <div id="cover" style="display:none; ">
+    <!-- Bootstrap Modal -->
+    <div class="modal fade" id="bootstrapModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" id="modalContent">
+                <!-- Content loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Original Hidden Modal Logic -->
+    <div id="cover" style="display:none;">
         <div id="coverr">
-            <a style="position:absolute; right:3px; top:4px; cursor:pointer; z-index:9999;"
-                onclick="cl(&#39;#cover&#39;)">X</a>
-            <div id="cvr" style="position:absolute; width:99%; height:100%; margin:auto; z-index:9898;">
-
-            </div>
+            <a style="position:absolute; right:3px; top:4px; cursor:pointer; z-index:9999;" onclick="cl('#cover')">X</a>
+            <div id="cvr" style="position:absolute; width:99%; height:100%; margin:auto; z-index:9898;"></div>
         </div>
     </div>
 
-    <div id="main">
-        <?php 
-            $title=$Title->find(['sh'=>1]);
-        ?>
-        <a title="<?=$title['text'];?>" href="index.php">
-            <div class="ti" style="background:url('upload/<?=$title['img'];?>'); background-size:cover;"></div>
-            <!--標題-->
-        </a>
-        <div id="ms">
-            <div id="lf" style="float:left;">
-                <div id="menuput" class="dbor">
-                    <!--主選單放此-->
-                    <span class="t botli">後台管理選單</span>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=title">
-                        <div class="mainmu">
-                            網站標題管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=ad">
-                        <div class="mainmu">
-                            動態文字廣告管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=mvim">
-                        <div class="mainmu">
-                            動畫圖片管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=image">
-                        <div class="mainmu">
-                            校園映象資料管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=total">
-                        <div class="mainmu">
-                            進站總人數管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=bottom">
-                        <div class="mainmu">
-                            頁尾版權資料管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=news">
-                        <div class="mainmu">
-                            最新消息資料管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=admin">
-                        <div class="mainmu">
-                            管理者帳號管理 </div>
-                    </a>
-                    <a style="color:#000; font-size:13px; text-decoration:none;" href="?do=menu">
-                        <div class="mainmu">
-                            選單管理 </div>
-                    </a>
-
-
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 sidebar d-md-block collapse">
+                <div class="px-4 mb-4">
+                    <h5 class="fw-bold">管理控制台</h5>
+                    <hr>
                 </div>
-                <div class="dbor" style="margin:3px; width:95%; height:20%; line-height:100px;">
-                    <span class="t">進站總人數 :
-                    <?php 
-                        $total=$Total->find(1);
-                        echo $total['total'];
-                    ?>
-                    </span>
-                </div>
-            </div>
-            <div class="di"
-                style="height:540px; border:#999 1px solid; width:76.5%; margin:2px 0px 0px 0px; float:left; position:relative; left:20px;">
-                <!--正中央-->
-                <table width="100%">
-                    <tbody>
-                        <tr>
-                            <td style="width:70%;font-weight:800; border:#333 1px solid; border-radius:3px;"
-                                class="cent"><a href="?do=admin" style="color:#000; text-decoration:none;">後台管理區</a>
-                            </td>
-                            <td><button onclick="location.href='./api/logout.php'"
-                                    style="width:99%; margin-right:2px; height:50px;">管理登出</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-					<?php 
-					/* if(isset($_GET['do'])){
-
-						$do=$_GET['do'];
-					}else{
-						$do="title";
-					} */
-					
-					//$do=(isset($_GET['do']))?$_GET['do']:"title";
-
-					$do=$_GET['do']??"title";
-					
-					$file="./back/".$do.".php";
-					
-					if(file_exists($file)){
-						include $file;
-					}else{
-						include "./back/title.php";
-					}
-
-					
-					?>
-            </div>
-
-        </div>
-        <div style="clear:both;"></div>
-        <div
-            style="width:1024px; left:0px; position:relative; background:#FC3; margin-top:4px; height:123px; display:block;">
-            <span class="t" style="line-height:123px;">
-                <?php 
-                    $bottom=$Bottom->find(1);
-                    echo $bottom['bottom'];
+                <?php
+                $nav_items = [
+                    'title' => '網站標題管理',
+                    'ad' => '動態文字廣告',
+                    'mvim' => '場域輪播管理',
+                    'image' => '場域映象管理',
+                    'total' => '進站人數管理',
+                    'bottom' => '頁尾版權管理',
+                    'news' => '最新消息管理',
+                    'admin' => '管理者帳號',
+                    'menu' => '選單管理'
+                ];
+                $current_do = $_GET['do'] ?? 'title';
+                foreach ($nav_items as $do => $label) {
+                    $active = ($current_do == $do) ? 'active' : '';
+                    echo "<a href='?do=$do' class='$active'>$label</a>";
+                }
                 ?>
-            </span>
+                <div class="mt-5 px-3">
+                    <div class="alert alert-info py-2" style="font-size: 0.9rem;">
+                        <i class="bi bi-people"></i> 進站總人數: <?php echo $Total->find(1)['total']; ?>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <div class="admin-header">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="back.php">後台首頁</a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><?php echo $nav_items[$current_do] ?? '管理區'; ?></li>
+                        </ol>
+                    </nav>
+                    <div>
+                        <span class="me-3 text-secondary">管理者，您好</span>
+                        <button class="btn btn-outline-danger btn-sm" onclick="location.href='./api/logout.php'">安全登出</button>
+                    </div>
+                </div>
+
+                <div class="card p-4">
+                    <?php 
+                    $do = $_GET['do'] ?? "title";
+                    $file = "./back/" . $do . ".php";
+                    if (file_exists($file)) {
+                        include $file;
+                    } else {
+                        include "./back/title.php";
+                    }
+                    ?>
+                </div>
+            </main>
         </div>
     </div>
 
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

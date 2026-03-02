@@ -1,32 +1,40 @@
 // JavaScript Document
 $(document).ready(function(e) {
-    $(".mainmu").mouseover(
-		function()
-		{
-			$(this).children(".mw").show()
-		}
-	)
-	$(".mainmu").mouseout(
-		function ()
-		{
-			$(this).children(".mw").hide()
-		}
-	)
+    // Keep original hover logic if needed, but Bootstrap Dropdowns are better
+    $(".mainmu").mouseover(function() {
+        $(this).children(".mw").stop().slideDown();
+    }).mouseout(function() {
+        $(this).children(".mw").stop().slideUp();
+    });
 });
-function lo(x)
-{
-	location.replace(x)
+
+function lo(x) {
+    location.replace(x);
 }
-function op(x,y,url)
-{
-	$(x).fadeIn()
-	if(y)
-		$(y).fadeIn()
-	if(y&&url)
-		$(y).load(url)
-	
+
+/**
+ * Enhanced op() to support Bootstrap 5 Modal
+ */
+function op(x, y, url) {
+    const modalEl = document.getElementById('bootstrapModal');
+    if (modalEl) {
+        const myModal = new bootstrap.Modal(modalEl);
+        $('#modalContent').load(url, function() {
+            myModal.show();
+        });
+    } else {
+        // Fallback to original logic if bootstrap modal is not present
+        $(x).fadeIn();
+        if (y) $(y).fadeIn();
+        if (y && url) $(y).load(url);
+    }
 }
-function cl(x)
-{
-	$(x).fadeOut();
+
+function cl(x) {
+    const modalEl = document.getElementById('bootstrapModal');
+    if (modalEl && bootstrap.Modal.getInstance(modalEl)) {
+        bootstrap.Modal.getInstance(modalEl).hide();
+    } else {
+        $(x).fadeOut();
+    }
 }

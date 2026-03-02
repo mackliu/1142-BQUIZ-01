@@ -1,173 +1,266 @@
 <?php include_once "api/db.php";?>
-
-<!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<!-- saved from url=(0040)http://127.0.0.1/test/exercise/collage/? -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="zh-TW">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
-    <title>卓越科技大學校園資訊系統</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>職業訓練場介紹網站</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link href="./css/css.css" rel="stylesheet" type="text/css">
     <script src="./js/jquery-3.4.1.js"></script>
     <script src="./js/js.js"></script>
     <style>
-    .btn {
-        text-align: center;
-        margin: 5px auto;
-    }
+        body {
+            background-color: #f0f2f5;
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+        }
+        .banner-wrapper {
+            background-color: #fff;
+            border-bottom: 4px solid #0056b3;
+            overflow: hidden;
+        }
+        .banner-img {
+            width: 100%;
+            max-height: 250px;
+            object-fit: contain; /* Ensure full image is visible */
+            display: block;
+        }
+        .navbar-custom {
+            background-color: #0056b3;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-custom .nav-link {
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+            padding: 1rem 1.25rem;
+            transition: 0.3s;
+        }
+        .navbar-custom .nav-link:hover {
+            color: #fff;
+            background-color: rgba(255,255,255,0.1);
+        }
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .sidebar-title {
+            background-color: #0056b3;
+            color: white;
+            padding: 12px;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .footer {
+            background-color: #212529;
+            color: #adb5bd;
+            padding: 40px 0;
+            margin-top: 50px;
+        }
+        #alt {
+            position: absolute;
+            width: 350px;
+            min-height: 100px;
+            word-break: break-all;
+            text-align: justify;
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            z-index: 1050;
+            display: none;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .image-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            font-size: 1.5rem;
+            transition: 0.3s;
+        }
+        .image-btn:hover:not(:disabled) {
+            color: #0056b3;
+            transform: scale(1.2);
+        }
+        .image-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 
 <body>
-    <div id="cover" style="display:none; ">
-        <div id="coverr">
-            <a style="position:absolute; right:3px; top:4px; cursor:pointer; z-index:9999;"
-                onclick="cl(&#39;#cover&#39;)">X</a>
-            <div id="cvr" style="position:absolute; width:99%; height:100%; margin:auto; z-index:9898;"></div>
+    <!-- Bootstrap Modal Container -->
+    <div class="modal fade" id="bootstrapModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" id="modalContent"></div>
         </div>
     </div>
 
-    <div id="main">
-        <?php 
-            $title=$Title->find(['sh'=>1]);
-        ?>
-        <a title="<?=$title['text'];?>" href="index.php">
-            <div class="ti" style="background:url('upload/<?=$title['img'];?>'); background-size:cover;"></div>
-            <!--標題-->
-        </a>
-        <div id="ms">
-            <div id="lf" style="float:left;">
-                <div id="menuput" class="dbor">
-                    <!--主選單放此-->
-                    <span class="t botli">主選單區</span>
+    <!-- Top Navigation (Sticky) -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php"><i class="bi bi-house-door"></i> 首頁</a>
+                    </li>
                     <?php
-                        $mains=$Menu->all(['main_id'=>0,'sh'=>1]);
-                        foreach($mains as $main){
-                            echo "<div class='mainmu'>";
-                            echo "<a href='{$main['href']}'>{$main['text']}";
-                            if($Menu->count(['main_id'=>$main['id']])>0){
-                                $subs=$Menu->all(['main_id'=>$main['id']]);
-                                echo "<div class='mw'>";
-                                foreach($subs as $sub){
-                                    echo "<div class='mainmu2'>";
-                                    echo "<a href='{$sub['href']}'>";
-                                    echo $sub['text'];
-                                    echo "</a>";
-                                    echo "</div>";
-                                }
-                                echo "</div>";
+                    $mains = $Menu->all(['main_id' => 0, 'sh' => 1]);
+                    foreach ($mains as $main) {
+                        $subs = $Menu->all(['main_id' => $main['id']]);
+                        if (count($subs) > 0) {
+                            echo "<li class='nav-item dropdown'>";
+                            echo "<a class='nav-link dropdown-toggle' href='{$main['href']}' data-bs-toggle='dropdown'>{$main['text']}</a>";
+                            echo "<ul class='dropdown-menu animate slideIn'>";
+                            foreach ($subs as $sub) {
+                                echo "<li><a class='dropdown-item' href='{$sub['href']}'>{$sub['text']}</a></li>";
                             }
-                            
-                            echo "</a>";
+                            echo "</ul></li>";
+                        } else {
+                            echo "<li class='nav-item'><a class='nav-link' href='{$main['href']}'>{$main['text']}</a></li>";
+                        }
+                    }
+                    ?>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <?php if (isset($_SESSION['admin'])): ?>
+                        <button class="btn btn-outline-light btn-sm px-3" onclick="lo('back.php')">進入管理控制台</button>
+                    <?php else: ?>
+                        <button class="btn btn-warning btn-sm px-4 fw-bold shadow-sm" onclick="lo('?do=login')">管理者登入</button>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Banner (Below Navigation) -->
+    <?php $title = $Title->find(['sh' => 1]); ?>
+    <div class="banner-wrapper shadow-sm mb-4">
+        <div class="container p-0 text-center">
+            <a title="<?= $title['text']; ?>" href="index.php">
+                <img src="upload/<?= $title['img']; ?>" alt="<?= $title['text']; ?>" class="banner-img">
+            </a>
+        </div>
+    </div>
+
+    <div class="container shadow-sm bg-white min-vh-100 pb-5 pt-4 rounded-3">
+        <div class="row px-lg-4">
+            <!-- Center Content -->
+            <main class="col-lg-9 col-md-8 mb-4 border-end">
+                <?php
+                $do = $_GET['do'] ?? "main";
+                $file = "./front/" . $do . ".php";
+                if (file_exists($file)) {
+                    include $file;
+                } else {
+                    include "./front/main.php";
+                }
+                ?>
+            </main>
+
+            <!-- Right Sidebar -->
+            <aside class="col-lg-3 col-md-4 mb-4">
+                <div class="card border-0 shadow-sm mb-4 bg-primary text-white">
+                    <div class="card-body text-center py-4">
+                        <h6 class="card-title opacity-75 mb-2">參訪總人數</h6>
+                        <p class="h2 fw-bold mb-0"><?php echo $Total->find(1)['total']; ?></p>
+                    </div>
+                </div>
+
+                <div class="sidebar-title shadow-sm"><i class="bi bi-images me-2"></i>場域映象</div>
+                <div class="border border-top-0 rounded-bottom p-3 text-center bg-light shadow-sm">
+                    <button class="image-btn mb-2" id="up-btn" onclick="pp(1)">
+                        <i class="bi bi-arrow-up-circle-fill"></i>
+                    </button>
+
+                    <div id="image-scroller" style="min-height: 400px;">
+                        <?php
+                        $images = $Image->all(['sh' => 1]);
+                        foreach ($images as $key => $img) {
+                            echo "<div class='im mb-3' id='ssaa{$key}' style='display:none;'>";
+                            echo "<img src='upload/{$img['img']}' class='img-thumbnail shadow-sm p-1' style='width:100%; aspect-ratio: 4/3; object-fit: cover;'>";
                             echo "</div>";
                         }
-                    ?>
-                </div>
-                <div class="dbor" style="margin:3px; width:95%; height:20%; line-height:100px;">
-                    <span class="t">進站總人數 :
-                    <?php 
-                        $total=$Total->find(1);
-                        echo $total['total'];
-                    ?>
-                    </span>
-                </div>
-            </div>
-            <?php 
-					$do=$_GET['do']??"main";
-					
-					$file="./front/".$do.".php";
-					
-					if(file_exists($file)){
-						include $file;
-					}else{
-						include "./front/main.php";
-					}            
-            ?>
-            <div id="alt"
-                style="position: absolute; width: 350px; min-height: 100px; word-break:break-all; text-align:justify;  background-color: rgb(255, 255, 204); top: 50px; left: 400px; z-index: 99; display: none; padding: 5px; border: 3px double rgb(255, 153, 0); background-position: initial initial; background-repeat: initial initial;">
-            </div>
-            <script>
-            $(".sswww").hover(
-                function() {
-                    $("#alt").html("" + $(this).children(".all").html() + "").css({
-                        "top": $(this).offset().top - 50
-                    })
-                    $("#alt").show()
-                }
-            )
-            $(".sswww").mouseout(
-                function() {
-                    $("#alt").hide()
-                }
-            )
-            </script>
-            <div class="di di ad" style="height:540px; width:23%; padding:0px; margin-left:22px; float:left; ">
-                <!--右邊-->
-                <?php if(isset($_SESSION['admin'])):?>
-                <button style="width:100%; margin-left:auto; margin-right:auto; margin-top:2px; height:50px;"
-                    onclick="lo(&#39;back.php&#39;)">返回管理</button>
-                <?php else:?>
-                    <button style="width:100%; margin-left:auto; margin-right:auto; margin-top:2px; height:50px;"
-                    onclick="lo(&#39;?do=login&#39;)">管理登入</button>
-                <?php endif;?>
-                    <div style="width:89%; height:480px;" class="dbor">
-                    <span class="t botli">校園映象區</span>
-                    <div class='btn' onclick="pp(1)"><img src="icon/up.jpg" alt="" srcset=""></div>
-                    <div>
-                    <?php 
-                       $images=$Image->all(['sh'=>1]);
-                       foreach($images as $key => $img){
-                        echo "<div class='im' id='ssaa{$key}' style='display:none;text-align:center;margin:3px 0'>";
-                        echo "<img src='upload/{$img['img']}' style='width:150px;height:103px;border:3px solid orange;'>";
-
-                        echo "</div>";
-                       }
-                    ?>
+                        ?>
                     </div>
-                    <div  class='btn' onclick="pp(2)"><img src="icon/dn.jpg" alt="" srcset=""></div>
-                    <script>
-                    var nowpage = 0,
-                        num = <?=count($images)?>;
 
-                    function pp(x) {
-                        var s, t;
-                        if (x == 1 && nowpage - 1 >= 0) {
-                            nowpage--;
-                        }
-                        if (x == 2 && (nowpage + 1) <= num * 1 - 3) {
-                            nowpage++;
-                        }
-                        $(".im").hide()
-                        for (s = 0; s <= 2; s++) {
-                            t = s * 1 + nowpage * 1;
-                            $("#ssaa" + t).show()
-                        }
-                       // console.log(x, nowpage);
-                    }
-                    /* s   t   nowpage
-                    0   0*1 + 0*1  0   #ssaa0
-                    1   1*1 + 0*1  2   #ssaa1
-                    2   2*1 + 0*1  2   #ssaa2 */
-
-                    pp(1)
-                    </script>
+                    <button class="image-btn mt-2" id="dn-btn" onclick="pp(2)">
+                        <i class="bi bi-arrow-down-circle-fill"></i>
+                    </button>
                 </div>
-            </div>
-        </div>
-        <div style="clear:both;"></div>
-        <div
-            style="width:1024px; left:0px; position:relative; background:#FC3; margin-top:4px; height:123px; display:block;">
-            <span class="t" style="line-height:123px;">
-                <?php 
-                    $bottom=$Bottom->find(1);
-                    echo $bottom['bottom'];
-                ?>
-            </span>
+            </aside>
         </div>
     </div>
 
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <div class="mb-3">
+                <a href="#" class="text-white mx-2 fs-4"><i class="bi bi-facebook"></i></a>
+                <a href="#" class="text-white mx-2 fs-4"><i class="bi bi-line"></i></a>
+                <a href="#" class="text-white mx-2 fs-4"><i class="bi bi-envelope"></i></a>
+            </div>
+            <p class="mb-0 fs-6">
+                <?php echo $Bottom->find(1)['bottom']; ?>
+            </p>
+        </div>
+    </footer>
+
+    <div id="alt"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        var nowpage = 0,
+            num = <?= count($images) ?>;
+
+        function pp(x) {
+            if (x == 1 && nowpage > 0) {
+                nowpage--;
+            }
+            if (x == 2 && nowpage < num - 3) {
+                nowpage++;
+            }
+
+            // Update button states
+            $("#up-btn").prop("disabled", nowpage === 0);
+            $("#dn-btn").prop("disabled", nowpage >= num - 3 || num <= 3);
+
+            $(".im").hide();
+            for (let s = 0; s < 3; s++) {
+                let t = s + nowpage;
+                if(t < num) {
+                    $("#ssaa" + t).fadeIn(400);
+                }
+            }
+        }
+
+        // Initialize the scroller
+        $(document).ready(function(){
+            pp(0); 
+        });
+
+        // Tooltip logic
+        $(document).on("mouseover", ".sswww", function() {
+            const content = $(this).children(".all").html();
+            if(content) {
+                $("#alt").html(content).css({
+                    "top": $(this).offset().top - 50,
+                    "left": $(this).offset().left + 100
+                }).stop().fadeIn(200);
+            }
+        }).on("mouseout", ".sswww", function() {
+            $("#alt").stop().fadeOut(100);
+        });
+    </script>
 </body>
 
 </html>

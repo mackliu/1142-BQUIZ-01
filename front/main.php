@@ -1,90 +1,76 @@
-            <div class="di"
-                style="height:540px; border:#999 1px solid; width:53.2%; margin:2px 0px 0px 0px; float:left; position:relative; left:20px;">
-                <marquee scrolldelay="120" direction="left" style="position:absolute; width:100%; height:40px;">
-                    <?php
-                        $ads=$Ad->all(['sh'=>1]);
-                        foreach($ads as $ad){
-                            echo $ad['text']."&nbsp;&nbsp;&nbsp;&nbsp;";
-                            
-                        }
-                        /* $ad=q("select GROUP_CONCAT(`text` SEPARATOR '&nbsp;&nbsp;&nbsp;&nbsp;') as `texts` from `ad` where `sh`=1 GROUP BY `sh`")[0];
-                        echo $ad['texts']; */
-                    ?>
-                </marquee>
-                <div style="height:32px; display:block;"></div>
-                <!--正中央-->
-  
-                <div style="width:100%; padding:2px; height:290px;">
-                    <div id="mwww" loop="true" style="width:100%; height:100%;">
-                        <div>沒有資料</div>
-                    </div>
-                </div>
-              <script>
-                var lin = new Array();
+<div class="main-content-area">
+    <!-- Hero Carousel -->
+    <div id="heroCarousel" class="carousel slide shadow mb-4 rounded overflow-hidden" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <?php
+            $mvims = $Mvim->all(['sh' => 1]);
+            foreach ($mvims as $key => $mv) {
+                $active = ($key == 0) ? 'active' : '';
+                echo "<div class='carousel-item $active'>";
+                echo "<img src='upload/{$mv['img']}' class='d-block w-100' style='height: 350px; object-fit: cover;' alt='設施展示'>";
+                echo "</div>";
+            }
+            ?>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <!-- Announcement/Marquee -->
+    <div class="alert alert-primary py-2 mb-4 d-flex align-items-center shadow-sm">
+        <span class="badge bg-danger me-2">重要公告</span>
+        <marquee scrolldelay="120" direction="left" class="flex-grow-1">
+            <?php
+            $ads = $Ad->all(['sh' => 1]);
+            foreach ($ads as $ad) {
+                echo $ad['text'] . "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+            }
+            ?>
+        </marquee>
+    </div>
+
+    <!-- News Section -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-primary fw-bold">最新招生與訓練資訊</h5>
+            <?php
+            if ($News->count(['sh' => 1]) > 5) {
+                echo "<a href='?do=news' class='btn btn-sm btn-outline-primary'>更多資訊...</a>";
+            }
+            ?>
+        </div>
+        <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
                 <?php
-                    $mvims=$Mvim->all(['sh'=>1]);
-                    foreach($mvims as $mv){
-                        echo "lin.push('upload/{$mv['img']}');\n";
-                    }
+                $news = $News->all(['sh' => 1], " limit 5");
+                foreach ($news as $n) {
+                    echo "<li class='list-group-item list-group-item-action sswww border-0 py-3'>";
+                    echo "<div class='d-flex align-items-center'>";
+                    echo "<span class='badge bg-light text-dark me-3 border'>" . date("Y-m-d") . "</span>";
+                    echo "<span class='text-truncate'>" . mb_substr($n['text'], 0, 40) . "...</span>";
+                    echo "</div>";
+                    echo "<div class='all' style='display:none;'>{$n['text']}</div>";
+                    echo "</li>";
+                }
                 ?>
+            </ul>
+        </div>
+    </div>
+</div>
 
-                var now = 0;
-                ww()
-                if (lin.length > 1) {
-                    setInterval("ww()", 3000);
-                    now = 1;
-                }
-                function ww() {
-                    $("#mwww").html("<embed loop=true src='" + lin[now] + "' style='width:99%; height:100%;'></embed>")
-                    //$("#mwww").attr("src",lin[now])
-                    now++;
-                    if (now >= lin.length)
-                        now = 0;
-                }
-                </script>
-
-                <div
-                    style="width:95%; padding:2px; height:190px; margin-top:10px; padding:5px 10px 5px 10px; border:#0C3 dashed 3px; position:relative;">
-                    <span class="t botli">最新消息區
-                    <?php
-                        if($News->count(['sh'=>1])>5){
-                            echo "<a href='?do=news' style='float:right;'> More...</a>";
-                        }
-                    ?>
-
-                    </span>
-                    <?php 
-                        $news=$News->all(['sh'=>1]," limit 5")
-                    ?>
-                    <ul class="ssaa" style="list-style-type:decimal;">
-                        <?php 
-                            foreach($news as $n){
-                                echo "<li>";
-                                echo mb_substr($n['text'],0,20);
-                                echo "<div class='all' style='display:none;'>";
-                                echo $n['text'];
-                                echo "</div>";
-                                echo "</li>";
-                            }
-
-                        ?>
-                    </ul>
-                    <div id="altt"
-                        style="position: absolute; width: 350px; min-height: 100px; background-color: rgb(255, 255, 204); top: 50px; left: 130px; z-index: 99; display: none; padding: 5px; border: 3px double rgb(255, 153, 0); background-position: initial initial; background-repeat: initial initial;">
-                   
-                    </div>
-                    <script>
-                    $(".ssaa li").hover(
-                        function() {
-                            $("#altt").html("<pre>" + $(this).children(".all").html() + "</pre>")
-                            $("#altt").show()
-                        }
-                    )
-                    $(".ssaa li").mouseout(
-                        function() {
-                            $("#altt").hide()
-                        }
-                    )
-                    </script>
-                </div>
-            </div>
+<style>
+    .sswww {
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .sswww:hover {
+        transform: translateX(10px);
+        background-color: #f8f9fa;
+    }
+</style>
